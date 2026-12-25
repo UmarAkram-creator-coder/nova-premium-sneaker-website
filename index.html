@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nova sneakers</title>
+<meta name="claude:search" content="Website for Nova, a concept sneaker brand. Scroll through a dark page where a coral star expands to fill the screen, a shoe turns as you scroll, and details slide into view; then pick a color and size. Dark teal-black, coral and bone with very wide heavy type. Also a product landing page, shoe store, or scroll animation demo.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Nova One: a knit trainer on a full-length foam midsole, in three colors.">
+<!-- Tells CSS that JavaScript is running. Without it, nothing is ever hidden. -->
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<a class="skip" href="#shoe">Skip to the shoe</a>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#top" aria-label="Nova, back to top">N<i></i>VA</a>
+  <nav aria-label="Main">
+    <a href="#shoe">Shoe</a>
+    <a href="#tech">Tech</a>
+    <a href="#colors">Colors</a>
+    <a href="#buy">Buy</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HERO: the coral star grows with scroll until it fills the screen -->
+  <section class="hero" id="top" data-scene>
+    <div class="pin">
+      <div class="star" aria-hidden="true"></div>
+      <p class="word" aria-hidden="true">NOVA</p>
+      <img class="hero-shoe" src="img/hero.webp" width="1543" height="957" fetchpriority="high"
+           alt="Nova One in black knit with two coral side panels and a white foam sole">
+      <div class="hero-foot">
+        <h1>Nova One. Light where you land.</h1>
+        <a class="btn" href="#buy">Choose your pair</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPIN: 40 rendered frames, scrubbed by scroll -->
+  <section class="spin" id="shoe" data-scene aria-label="The shoe from every side">
+    <div class="pin">
+      <h2>See every side</h2>
+      <canvas id="turntable" width="1030" height="676" role="img" aria-label="Nova One turning from its outer side, past the heel, to its inner side"></canvas>
+      <ol class="steps">
+        <li><h3>Outer side</h3><p>The foam runs the full length, heel to toe, with no plastic plate to press through.</p></li>
+        <li><h3>Heel</h3><p>A woven loop and a firm cup. Hook a finger in, step down, done.</p></li>
+        <li><h3>Inner side</h3><p>The sole is cut higher under the arch, so your foot sits in the shoe, not on it.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- TECH -->
+  <section class="tech" id="tech">
+    <h2 data-reveal="words">Three parts. Nothing spare.</h2>
+
+    <article>
+      <figure data-reveal="wipe"><img src="img/foam.webp" width="1500" height="1000" loading="lazy" data-parallax="40" alt="Close view of the white foam midsole with FOAM pressed into its side"></figure>
+      <div data-stagger="110">
+        <h3 data-reveal="up">Foam</h3>
+        <p data-reveal="up">One piece of soft, pebbled foam. It squashes at the heel, rolls through the arch and gives the push back at your toes.</p>
+      </div>
+    </article>
+
+    <article class="flip">
+      <figure data-reveal="wipe"><img src="img/knit.webp" width="1500" height="1000" loading="lazy" data-parallax="40" alt="Close view of the black knit upper and its stitched coral panels"></figure>
+      <div data-stagger="110">
+        <h3 data-reveal="up">Knit</h3>
+        <p data-reveal="up">Open cells let heat out. The two stitched panels hold the middle of your foot, where a knit shoe usually gives up.</p>
+      </div>
+    </article>
+
+    <article>
+      <figure data-reveal="wipe"><img src="img/laces.webp" width="1500" height="1000" loading="lazy" data-parallax="40" alt="Close view of black rope laces through metal eyelets on a rose upper"></figure>
+      <div data-stagger="110">
+        <h3 data-reveal="up">Laces</h3>
+        <p data-reveal="up">Four pairs of eyelets and a round rope lace. Set it once and the padded tongue spreads the pressure.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- SPECS -->
+  <section class="specs" aria-label="Measurements">
+    <img src="img/sole.webp" width="1041" height="395" loading="lazy" data-reveal="right" alt="Underside of the shoe with fine grooves across the white sole">
+    <dl data-stagger="120">
+      <div data-reveal="up"><dd><span data-count="238">238</span> g</dd><dt>Weight, EU 42</dt></div>
+      <div data-reveal="up"><dd><span data-count="32">32</span> mm</dd><dt>Foam under the heel</dt></div>
+      <div data-reveal="up"><dd><span data-count="24">24</span> mm</dd><dt>Foam under the toes</dt></div>
+      <div data-reveal="up"><dd><span data-count="8">8</span> mm</dd><dt>Drop, heel to toe</dt></div>
+    </dl>
+  </section>
+
+  <!-- COLORS -->
+  <section class="colors" id="colors">
+    <h2 data-reveal="words">Pick a side of the night</h2>
+    <div class="ways" data-stagger="140">
+      <a class="way street" href="#buy" data-pick="Street" data-reveal="up">
+        <img src="img/street.webp" width="1067" height="905" loading="lazy" alt="Street: black knit, coral panels">
+        <h3>Street</h3><p>Black and coral</p><span class="go">Choose Street</span>
+      </a>
+      <a class="way midnight" href="#buy" data-pick="Midnight" data-reveal="up">
+        <img src="img/midnight.webp" width="1067" height="905" loading="lazy" alt="Midnight: blue knit, navy panels">
+        <h3>Midnight</h3><p>Two deep blues</p><span class="go">Choose Midnight</span>
+      </a>
+      <a class="way beach" href="#buy" data-pick="Beach" data-reveal="up">
+        <img src="img/beach.webp" width="1067" height="905" loading="lazy" alt="Beach: rose knit, darker rose panels">
+        <h3>Beach</h3><p>Dusty rose</p><span class="go">Choose Beach</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- BUY -->
+  <section class="buy" id="buy" data-way="Street">
+    <div class="show" data-reveal="zoom"><img id="buy-img" src="img/street.webp" width="1067" height="905" alt="Nova One in Street"></div>
+    <form id="order">
+      <h2 data-reveal="words">Nova One</h2>
+      <p class="price">$160</p>
+      <fieldset>
+        <legend>Color</legend>
+        <div class="opts" id="ways"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Size, EU</legend>
+        <div class="opts sizes" id="sizes"></div>
+      </fieldset>
+      <button class="btn" type="submit" id="save">Save my pair</button>
+      <p class="status" id="status" role="status">This is a concept store. Saving keeps your pick in this browser and charges nothing.</p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p class="mega" aria-hidden="true" data-reveal="stretch">N<i></i>VA</p>
+  <div>
+    <p>Nova is a concept brand. The price and measurements are sample content.</p>
+    <p>Shoe model © 2021 <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe">Shopify</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, relit and rendered for this site.</p>
+    <a href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script src="js/scroll.js"></script>
+<script src="js/shop.js"></script>
+</body>
+</html>

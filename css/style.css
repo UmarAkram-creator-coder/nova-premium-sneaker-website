@@ -1,0 +1,216 @@
+/* ---------- 1. DESIGN TOKENS: change the brand from here ---------- */
+:root {
+  color-scheme: dark;
+
+  --ground: #0a1517;      /* page */
+  --raised: #13262a;      /* image frames, fields */
+  --line:   #2c4348;
+  --ink:    #f5ede4;      /* text */
+  --soft:   #b3c0bf;      /* secondary text */
+  --coral:  #ff4a3d;      /* the star: used for one thing per screen */
+
+  --gutter: max(5vw, 16px);
+  --space:  clamp(80px, 12vw, 180px);
+  --ease:   cubic-bezier(.16, 1, .3, 1);
+  --nav:    68px;
+}
+
+/* ---------- 2. BASE ---------- */
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 17px/1.55 Archivo, "Arial Black", Arial, sans-serif; overflow-x: clip; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+h1, h2, h3, p, dl, dd, ol { margin: 0; }
+h2, h3, .word, .logo, .mega, .price, dd { font-stretch: 125%; font-weight: 900; line-height: .98; letter-spacing: -.025em; }
+h2 { font-size: clamp(38px, 8.2vw, 132px); text-wrap: balance; }
+h3 { font-size: clamp(32px, 4.6vw, 72px); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 30px;
+  border: 0; border-radius: 4px; background: var(--ink); color: var(--ground);
+  font: inherit; font-weight: 800; font-stretch: 112%; text-decoration: none; cursor: pointer; transition: background .25s;
+}
+.btn:hover { background: #fff; }
+
+.skip { position: fixed; z-index: 20; top: 8px; left: 8px; padding: 12px 18px; background: var(--ink); color: var(--ground); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+/* ---------- 3. NAVIGATION ---------- */
+.nav {
+  position: fixed; z-index: 10; inset: 0 0 auto; height: var(--nav); padding: 0 var(--gutter);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+/* The glass is its own layer, so we only fade opacity (cheap) and never animate the blur (slow). */
+.nav::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; opacity: 0; transition: opacity .4s;
+  background: rgb(10 21 23 / .62); border-bottom: 1px solid rgb(245 237 228 / .14);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+}
+.nav.glass::before { opacity: 1; }
+.logo { display: inline-flex; align-items: center; min-height: 44px; font-size: 25px; text-decoration: none; }
+/* The O is a star */
+.logo i, .mega i { display: inline-block; width: .74em; height: .74em; margin: 0 .05em; border-radius: 50%; background: var(--coral); }
+.nav nav { display: flex; gap: clamp(0px, 1.6vw, 24px); }
+.nav nav a { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 9px; font-weight: 650; font-size: clamp(15px, 1.3vw, 17px); text-decoration: none; }
+.nav nav a::after { content: ""; position: absolute; inset: auto 9px 7px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease); }
+.nav nav a:hover::after, .nav nav a[aria-current]::after { transform: scaleX(1); }
+
+/* ---------- 4. HERO ---------- */
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.hero { --u: min(100vw, 150vh); height: 175vh; }
+.hero .pin { display: grid; grid-template-rows: 1fr auto; }
+.star { position: absolute; inset: 0; background: var(--coral); clip-path: circle(var(--r, calc(var(--u) * .215)) at 50% 45%); }
+.hero .pin::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, #5c1d1c 0, #2a1719 calc(var(--u) * .3), transparent calc(var(--u) * .5)); }
+.word, .hero-shoe { position: absolute; left: 50%; top: 45%; }
+.word { font-size: calc(var(--u) * .278); line-height: .72; white-space: nowrap; transform: translate(-50%, -88%); }
+.hero-shoe { width: calc(var(--u) * .64); max-width: none; transform: translate(-50%, -37%) translateY(calc(var(--p, 0) * -6vh)); }
+.hero-foot { position: relative; grid-row: 2; display: flex; align-items: end; justify-content: space-between; gap: 20px 40px; padding: 0 var(--gutter) clamp(24px, 4.5vh, 48px); opacity: calc(1 - var(--p, 0) * 5); }
+.hero h1 { max-width: 11em; font-size: clamp(27px, 3vw, 46px); font-stretch: 115%; font-weight: 850; line-height: 1.05; letter-spacing: -.02em; }
+
+/* ---------- 5. SPIN (coral field, continues the star) ---------- */
+.spin { height: 340vh; background: var(--coral); color: #180a09; }
+.spin .pin { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding: calc(var(--nav) + 2vh) var(--gutter) 4vh; }
+.spin h2 { font-size: clamp(36px, min(9.6vw, 15vh), 150px); text-align: center; white-space: nowrap; }
+.spin canvas { place-self: center; width: 100%; height: 100%; object-fit: contain; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding: 0; list-style: none; }
+.steps h3 { font-size: clamp(22px, 2.2vw, 32px); margin-bottom: 8px; }
+.steps p { max-width: 34em; font-weight: 550; line-height: 1.4; }
+.steps li { padding-top: 14px; border-top: 4px solid rgb(24 10 9 / .22); transition: border-color .4s; }
+.steps li.on { border-color: #180a09; }
+
+/* ---------- 6. TECH ---------- */
+.tech { padding: var(--space) 0 0; }
+.tech > h2 { padding: 0 var(--gutter); max-width: 9.5em; margin-bottom: clamp(48px, 7vw, 110px); }
+.tech article { display: grid; grid-template-columns: 62fr 38fr; align-items: end; margin-bottom: clamp(56px, 7vw, 112px); }
+.tech article.flip { grid-template-columns: 38fr 62fr; }
+.tech .flip figure { order: 2; }
+.tech figure { margin: 0; overflow: hidden; aspect-ratio: 16 / 10; background: var(--raised); }
+.tech figure img { width: 100%; height: 118%; object-fit: cover; margin-top: -4%; }
+.tech article > div { padding: 0 var(--gutter) 0 clamp(24px, 4vw, 64px); }
+.tech .flip > div { padding: 0 clamp(24px, 4vw, 64px) 0 var(--gutter); }
+.tech h3 { font-size: clamp(42px, 7vw, 116px); margin-bottom: 20px; }
+.tech p { max-width: 27em; color: var(--soft); font-size: clamp(17px, 1.35vw, 20px); }
+
+/* ---------- 7. SPECS ---------- */
+.specs { padding: 0 var(--gutter) var(--space); }
+.specs img { width: min(1041px, 88%); margin: 0 0 clamp(32px, 5vw, 72px) auto; }
+.specs dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
+.specs dl > div { display: flex; flex-direction: column; gap: 12px; }
+.specs dd { font-size: clamp(32px, 4.1vw, 68px); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.specs dt { color: var(--soft); }
+
+/* ---------- 8. COLORS ---------- */
+.colors h2 { padding: 0 var(--gutter); max-width: 9.5em; margin-bottom: clamp(36px, 5vw, 80px); }
+.ways { display: flex; height: min(86vh, 860px); }
+.way { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: end; padding: 32px clamp(16px, 2.6vw, 44px); overflow: hidden; text-decoration: none; transition: flex-grow .8s var(--ease), opacity .9s var(--ease), transform .9s var(--ease); }
+.way:hover, .way:focus-visible { flex-grow: 1.45; }
+.way:focus-visible { outline-offset: -6px; }
+.way img { position: absolute; left: 50%; top: 38%; width: clamp(420px, 40vw, 680px); max-width: none; transform: translate(-50%, -50%); transition: transform .8s var(--ease); }
+.way:hover img { transform: translate(-50%, -53%) rotate(-5deg); }
+.way h3, .way p, .go { position: relative; }   /* keeps the text above the photo */
+.way h3 { font-size: clamp(30px, 3.9vw, 66px); }
+.way p { margin: 8px 0 18px; font-size: 18px; }
+.go { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.street { background: #a3231b; } .midnight { background: #0b2f4f; } .beach { background: #55302f; }
+
+/* ---------- 9. BUY ---------- */
+.buy { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(28px, 5vw, 88px); padding: var(--space) var(--gutter); }
+.show { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: #a3231b; transition: background .6s; }
+.buy[data-way=Midnight] .show { background: #0b2f4f; } .buy[data-way=Beach] .show { background: #55302f; }
+.show img { width: 104%; max-width: none; }
+.buy h2 { font-size: clamp(38px, 5.6vw, 92px); }
+.price { margin: 14px 0 30px; font-size: 30px; }
+fieldset { margin: 0 0 26px; padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: 10px; font-weight: 700; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sizes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.opts label { position: relative; }
+.opts input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opts span { display: grid; place-items: center; min-height: 50px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 4px; font-weight: 700; transition: background .2s, color .2s, border-color .2s; }
+.opts input:hover + span { border-color: var(--soft); }
+.opts input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.opts input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+.buy .btn { width: 100%; background: var(--coral); color: #180a09; }
+.buy .btn:hover { background: #ff6a5e; }
+.status { margin-top: 14px; color: var(--soft); font-size: 15px; }
+
+/* ---------- 10. FOOTER ---------- */
+footer { overflow: hidden; border-top: 1px solid var(--line); padding: clamp(40px, 6vw, 90px) var(--gutter) 32px; }
+.mega { font-size: 26.4vw; line-height: .8; white-space: nowrap; text-align: center; margin-left: -5vw; margin-right: -5vw; }
+footer div { display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px 40px; align-items: start; margin-top: clamp(32px, 5vw, 72px); color: var(--soft); font-size: 15px; }
+footer a { display: inline-block; padding: 4px 0; color: var(--ink); }
+
+/* ---------- 11. SCROLL ANIMATION SYSTEM ----------
+   HTML says WHAT:  data-reveal="up | right | zoom | wipe | words | stretch"
+   JS says WHEN:    adds .in when the element enters the viewport
+   CSS says HOW:    each start state is below; .in brings it home            */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  .js [data-reveal] { transition: opacity .9s var(--ease) var(--d, 0ms), transform 1s var(--ease) var(--d, 0ms), clip-path 1.2s var(--ease) var(--d, 0ms); }
+  .js .way[data-reveal].in { transition: flex-grow .8s var(--ease), opacity .9s var(--ease) var(--d, 0ms), transform 1s var(--ease) var(--d, 0ms); }
+
+  .js [data-reveal=up]:not(.in)    { opacity: 0; transform: translateY(56px); }
+  .js [data-reveal=right]:not(.in) { opacity: 0; transform: translateX(14vw) rotate(4deg); }
+  .js [data-reveal=zoom]:not(.in)  { opacity: 0; transform: scale(.72); }
+  .js [data-reveal=wipe]           { clip-path: inset(0); }
+  .js [data-reveal=wipe]:not(.in)  { clip-path: inset(100% 0 0 0); }
+
+  /* words: JS wraps each word in <span class="w"><span>…</span></span> */
+  .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .08em .06em .2em; margin: -.08em -.06em -.2em; }
+  .w > span { display: inline-block; transition: transform 1.1s var(--ease) calc(var(--i) * 80ms); }
+  .js [data-reveal=words]:not(.in) .w > span { transform: translateY(125%); }
+
+  /* stretch: the variable font opens from condensed to expanded */
+  .js [data-reveal=stretch] { transition: font-stretch 1.6s var(--ease), opacity .6s; }
+  .js [data-reveal=stretch]:not(.in) { font-stretch: 62%; opacity: 0; }
+
+  /* hero plays once on load */
+  .word { animation: open 1.5s var(--ease) both; }
+  .hero-shoe { animation: land 1.3s var(--ease) .15s backwards; }
+  @keyframes open { from { font-stretch: 62%; opacity: 0; } }
+  @keyframes land { from { opacity: 0; transform: translate(-50%, -62%) rotate(-10deg); } }
+}
+
+/* Reduced motion: no pinning, no scrubbing. Everything is simply there. */
+@media (prefers-reduced-motion: reduce) {
+  .hero, .spin { height: auto; }
+  .spin .pin { position: relative; }
+  *, ::before, ::after { transition: none !important; }
+}
+
+/* ---------- 12. SMALLER SCREENS ---------- */
+@media (max-width: 800px) {
+  .hero { --u: min(118vw, 100vh); }
+  .word { font-size: min(25.6vw, 30vh); transform: translate(-50%, -128%); }
+  .hero-shoe { width: calc(var(--u) * .84); }
+  .star { clip-path: circle(var(--r, calc(var(--u) * .34)) at 50% 45%); }
+  .hero-foot { flex-direction: column; align-items: stretch; }
+  .steps { display: block; position: relative; min-height: 150px; }
+  .js .steps li { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
+  .js .steps li.on { opacity: 1; }
+  .tech article, .tech article.flip { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .tech .flip figure { order: 0; }
+  .tech article > div, .tech .flip > div { padding: 0 var(--gutter); }
+  .specs dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .specs dd { font-size: clamp(34px, 10vw, 72px); }
+  .ways { flex-direction: column; height: auto; }
+  .way { flex: none; height: 490px; }
+  .way img { width: min(84vw, 370px); top: 34%; }
+  .way h3 { font-size: 44px; }
+  .buy { grid-template-columns: minmax(0, 1fr); }
+  .show { width: min(88%, 460px); margin: 0 auto; }
+  footer div { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 800px) and (prefers-reduced-motion: reduce) {
+  .spin .pin { height: auto; }
+  .js .steps li { position: static; opacity: 1; margin-bottom: 20px; }
+}
+@media (max-width: 420px) {
+  .logo { font-size: 21px; }
+  .nav nav a { padding: 0 7px; }
+  .nav nav a::after { inset-inline: 7px; }
+}
