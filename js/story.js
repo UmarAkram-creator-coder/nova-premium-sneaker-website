@@ -44,14 +44,7 @@ const RECOLOR = /* glsl */`
   }`;
 
 async function start() {
-  const { T, shoe, material, play } = await buildShoe(document.getElementById('story3d'), { distance: 0.6, tilt: TILT, turn: START });
-
-  const knit = await new T.TextureLoader().loadAsync('models/knit-midnight.webp');
-  knit.flipY = false;                      // 3D models store pictures upside down compared to the web
-  knit.colorSpace = T.SRGBColorSpace;
-  knit.wrapS = knit.wrapT = T.RepeatWrapping;
-  knit.anisotropy = 8;
-  material.map = knit;
+  const { T, shoe, material, play } = await buildShoe(document.getElementById('story3d'), { knit: 'models/knit-midnight.webp', distance: 0.6, tilt: TILT, turn: START });
 
   const blend = new T.Vector4();
   const amounts = names.map(name => Number(name === journey.dataset.way));

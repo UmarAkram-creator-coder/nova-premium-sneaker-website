@@ -2,7 +2,8 @@
    1. Reveal    elements animate once as they enter the viewport
    2. Scenes    tall pinned sections report their progress (0 to 1)
    3. Depth     far layers scroll slower, near layers scroll faster
-   4. Nav       glass after the first scroll, and the current link           */
+   4. Nav       glass after the first scroll, and the current link
+   5. Loop      one smoothed scroll position drives everything above          */
 {
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -79,14 +80,14 @@
 
   const hero = document.querySelector('.hero');
   const star = document.querySelector('.star');
-  const spin = document.querySelector('.spin');
-  const steps = $$('.steps li');
+
+  // A mouse wheel moves the page in jumps. `lag` is how far our smoothed scroll is behind the real one,
+  // so adding it to a position gives the place where things WOULD be if scrolling were perfectly smooth.
+  let lag = 0;
+  const topOf = el => el.getBoundingClientRect().top + lag;
 
   // How far we are through a tall section: 0 when it pins, 1 when it lets go.
-  function progress(section) {
-    const { top, height } = section.getBoundingClientRect();
-    return clamp(-top / Math.max(1, height - innerHeight));
-  }
+  const progress = section => clamp(-topOf(section) / Math.max(1, section.offsetHeight - innerHeight));
 
   let starStart = 0;
   function drawHero() {
@@ -99,42 +100,6 @@
     if (!starStart) starStart = parseFloat(getComputedStyle(star).clipPath.slice(7)) || innerWidth * .2;
     const full = Math.hypot(innerWidth * Math.max(x, 1 - x), innerHeight * Math.max(y, 1 - y)) + 4;   // center to the farthest corner
     star.style.setProperty('--r', starStart + (full - starStart) * clamp(p / .85) ** 2 + 'px');
-  }
-
-  const canvas = document.getElementById('turntable');
-  const pen = canvas.getContext('2d');
-  const FRAMES = 40, frames = [];
-  let wanted = 0, shown = -1;
-
-  function drawFrame() {
-    // Still loading? Use the nearest frame that is ready.
-    let best = -1;
-    frames.forEach((img, i) => {
-      if (img.ready && (best < 0 || Math.abs(i - wanted) < Math.abs(best - wanted))) best = i;
-    });
-    if (best < 0 || best === shown) return;
-    const img = frames[best];
-    if (shown < 0) { canvas.width = img.naturalWidth; canvas.height = img.naturalHeight; }
-    shown = best;
-    pen.clearRect(0, 0, canvas.width, canvas.height);
-    pen.drawImage(img, 0, 0);
-  }
-
-  function loadFrames() {
-    for (let i = 0; i < (calm ? 1 : FRAMES); i++) {
-      const img = frames[i] = new Image();
-      img.onload = () => { img.ready = true; drawFrame(); };
-      img.src = `img/spin/${String(i).padStart(2, '0')}.webp`;
-    }
-  }
-  if (document.readyState === 'complete') loadFrames(); else addEventListener('load', loadFrames);
-
-  function drawSpin() {
-    const p = progress(spin);
-    wanted = Math.round(clamp((p - .06) / .88) * (FRAMES - 1));
-    const active = Math.min(2, Math.floor(p * 3));
-    steps.forEach((li, i) => li.classList.toggle('on', calm || i === active));
-    drawFrame();
   }
 
   // Color shift: four colors share the scroll equally, and blend around each border.
@@ -172,13 +137,8 @@
   let timer = 0, counted = false;
 
   function drawJourney() {
-    const { top, bottom } = journey.getBoundingClientRect();
-    if (top > innerHeight || bottom < 0) {                     // off screen: stop the clock, do nothing
-      if (timer) timer = clearInterval(timer) || 0;
-      return;
-    }
-    const tops = lines.map(line => line.getBoundingClientRect().top / innerHeight);
-    const statsTop = stats.getBoundingClientRect().top / innerHeight;
+    const tops = lines.map(line => topOf(line) / innerHeight);
+    const statsTop = topOf(stats) / innerHeight;
     const now = tops.findLastIndex(top => top < .74);
 
     const glide = clamp((1 - statsTop) / .9);
@@ -207,6 +167,12 @@
     journey.dataset.way = ORDER[(ORDER.indexOf(journey.dataset.way) + 1) % ORDER.length];
   }
 
+  // Closing: the edge of the star rises and flattens as the section arrives.
+  const closing = document.querySelector('.closing');
+  function drawClosing() {
+    closing.style.setProperty('--in', clamp(1 - topOf(closing) / innerHeight).toFixed(4));
+  }
+
   /* ---------- 3. DEPTH ---------- */
 
   // Look out of a car window: the trees rush past, the mountains barely move.
@@ -223,7 +189,7 @@
 
   function drawDepth() {
     // Read every position first, then write. Mixing the two makes the browser recalculate each time.
-    const tops = new Map([...visible].map(s => [s, s.getBoundingClientRect().top]));
+    const tops = new Map([...visible].map(s => [s, topOf(s)]));
     for (const { el, speed, section } of layers) {
       if (!tops.has(section)) continue;
       // 0 when the section fills the screen, so the layout is exactly as designed at that moment.
@@ -245,21 +211,40 @@
     links.forEach((a, i) => i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   }
 
-  /* ---------- ONE LOOP ---------- */
+  /* ---------- 5. LOOP ---------- */
 
-  // Scroll can fire many times per frame. We do the work once per frame.
-  let queued = false;
+  // Only scenes near the screen do any work.
+  const scenes = [[hero, drawHero], [shift, drawShift], [journey, drawJourney], [closing, drawClosing]];
+  const near = new Set();
+  const stagehand = new IntersectionObserver(entries => {
+    for (const e of entries) e.isIntersecting ? near.add(e.target) : near.delete(e.target);
+    if (!near.has(journey)) timer = clearInterval(timer) || 0;
+    requestUpdate();
+  }, { rootMargin: '25% 0px' });
+  scenes.forEach(([section]) => stagehand.observe(section));
+
+  // Each frame closes part of the gap between the smoothed scroll and the real one: fast at first, soft at the end.
+  const SMOOTH = 11;                                           // higher = snappier, lower = more floaty
+  let smoothY = scrollY, last = 0, running = false;
+  function frame(now) {
+    const seconds = Math.min((now - last) / 1000, .05);
+    last = now;
+    smoothY += (scrollY - smoothY) * (1 - Math.exp(-seconds * SMOOTH));
+    smoothY = clamp(smoothY, scrollY - innerHeight * .6, scrollY + innerHeight * .6);   // after a big jump, catch up at once
+    if (calm || Math.abs(scrollY - smoothY) < .4) smoothY = scrollY;
+    lag = scrollY - smoothY;
+
+    for (const [section, draw] of scenes) if (near.has(section) && !(calm && section === hero)) draw();
+    if (!calm) drawDepth();
+    drawNav();
+    running = lag !== 0;
+    if (running) requestAnimationFrame(frame);
+  }
   function requestUpdate() {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      if (!calm) { drawHero(); drawDepth(); }
-      drawSpin();
-      drawShift();
-      drawJourney();
-      drawNav();
-    });
+    if (running) return;
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(frame);
   }
   addEventListener('scroll', requestUpdate, { passive: true });
   addEventListener('resize', () => { star.style.removeProperty('--r'); starStart = 0; requestUpdate(); });

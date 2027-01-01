@@ -1,7 +1,7 @@
 /* NOVA 3D studio: one shoe, one set of lights, used by js/hero.js and js/story.js.
    buildShoe(canvas) gives back everything a scene needs to draw it.               */
 
-export async function buildShoe(canvas, { distance = 0.66, tilt = 0.12, turn = 0 } = {}) {
+export async function buildShoe(canvas, { knit, distance = 0.66, tilt = 0.12, turn = 0 } = {}) {
   const [T, { GLTFLoader }] = await Promise.all([
     import('three'),
     import('three/addons/loaders/GLTFLoader.js'),
@@ -42,11 +42,18 @@ export async function buildShoe(canvas, { distance = 0.66, tilt = 0.12, turn = 0
   scene.add(key, rim);
 
   /* ---------- SHOE ---------- */
-  const { scene: model } = await new GLTFLoader().loadAsync('models/nova-one.glb');
+  // The model has the shape and the surface detail. The knit color is its own file, so each scene loads only the one it shows.
+  const [{ scene: model }, color] = await Promise.all([
+    new GLTFLoader().loadAsync('models/nova-one.glb'),
+    new T.TextureLoader().loadAsync(knit),
+  ]);
+  color.flipY = false;                                         // 3D models store pictures upside down compared to the web
+  color.colorSpace = T.SRGBColorSpace;
   const box = new T.Box3().setFromObject(model);
   model.position.sub(box.getCenter(new T.Vector3()));          // spin around its middle
   let material;
   model.traverse(part => { if (part.isMesh) material = part.material; });
+  material.map = color;
   for (const map of [material.map, material.normalMap, material.roughnessMap]) map.anisotropy = 8;
 
   const shoe = new T.Group();

@@ -9,7 +9,7 @@ const SECONDS_PER_TURN = 26;
 const START = -0.45;                       // same angle as img/hero.webp, so the swap is invisible
 
 async function start() {
-  const { shoe, play } = await buildShoe(document.getElementById('shoe3d'), { turn: START });
+  const { shoe, play } = await buildShoe(document.getElementById('shoe3d'), { knit: 'models/knit-street.webp', turn: START });
   let speed = 0;
   await play(document.querySelector('.hero .bob'), seconds => {
     speed += (1 - speed) * seconds * 1.2;                      // ease in from a standstill
