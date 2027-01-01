@@ -144,6 +144,24 @@ h3 { font-size: clamp(32px, 4.6vw, 72px); }
 .weaves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; font-size: 15px; }
 .weaves i { display: block; height: 54px; margin-bottom: 10px; border-radius: 4px; background: radial-gradient(circle, #2b1615 var(--hole), #e3b3ac calc(var(--hole) + .7px)) 50% 50% / var(--cell) var(--cell); }
 
+/* ---------- 6b. COLOR SHIFT: js/scroll.js mixes --bg and --glow from the scroll position ---------- */
+.shift { --bg: #08142c; --glow: #1a3a70; height: 400vh; }
+.shift .pin { background: var(--bg); }
+.glow { position: absolute; left: 50%; top: 52%; width: min(78vw, 92vh); aspect-ratio: 1; border-radius: 50%; background: var(--glow); transform: translate(-50%, -50%) scale(calc(.86 + var(--p, 0) * .24)); }
+.stack { position: absolute; left: 50%; top: 54%; width: min(66vw, 102vh); aspect-ratio: 1500 / 893; transform: translate(-50%, -50%) rotate(calc(5deg - var(--p, .5) * 10deg)); }
+.stack img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stack img:not(:first-child) { opacity: 0; }        /* each color fades in on top of the one before */
+.names { position: absolute; left: var(--gutter); top: calc(var(--nav) + 3vh); width: 90%; height: 1.15em; overflow: hidden; font-size: min(8vw, 13vh); }
+.names span { position: absolute; left: 0; top: .04em; transform: translateY(115%); transition: transform .6s var(--ease); }
+.names .past { transform: translateY(-115%); }
+.names .on { transform: none; }
+.track { position: absolute; inset: auto var(--gutter) clamp(20px, 4vh, 40px); }
+.bar { height: 6px; border-radius: 3px; overflow: hidden; background: rgb(245 237 228 / .22); }
+.bar i { display: block; height: 100%; background: var(--ink); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.track ol { display: grid; grid-template-columns: repeat(4, 1fr); margin: 12px 0 0; padding: 0; list-style: none; font-size: clamp(14px, 1.2vw, 17px); font-weight: 600; }
+.track li { opacity: .7; transition: opacity .3s; }
+.track li.on { opacity: 1; font-weight: 850; }
+
 /* ---------- 7. SPECS ---------- */
 .specs { padding: var(--space) var(--gutter) var(--space); overflow-x: clip; }
 .specs img { width: min(1041px, 88%); margin: 0 0 clamp(32px, 5vw, 72px) auto; }
@@ -277,6 +295,7 @@ footer a { display: inline-block; padding: 4px 0; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .hero, .spin { height: auto; }
   .spin .pin { position: relative; }
+  .stack, .glow { transform: translate(-50%, -50%); }      /* colors still follow the scroll, nothing moves */
   *, ::before, ::after { transition: none !important; }
 }
 
@@ -317,6 +336,9 @@ footer a { display: inline-block; padding: 4px 0; color: var(--ink); }
   .f-mesh .copy { grid-template-columns: minmax(0, 1fr); gap: 2.4vh; }
   .f-mesh .copy > p { margin: 0; }
   .weaves i { height: 44px; }
+  .glow { width: min(100vw, 62vh); }
+  .stack { width: min(94vw, 78vh); }
+  .names { font-size: min(15vw, 12vh); }
   .specs dl { gap: 16px; }
   .specs dd { font-size: clamp(25px, 6.6vw, 56px); }
   .ways { flex-direction: column; height: auto; }

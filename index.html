@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Nova sneakers</title>
-<meta name="claude:search" content="Website for Nova, a concept sneaker brand. A live 3D shoe floats and rotates beside the headline; scroll and a coral star expands to fill the screen, a shoe turns with the scroll, and three full-screen features cover the sole, weight and mesh with layered parallax; then pick a color and size. Dark teal-black, coral and bone with very wide heavy type. Also a product landing page, shoe store, or scroll animation demo.">
+<meta name="claude:search" content="Website for Nova, a concept sneaker brand. A live 3D shoe floats and rotates beside the headline; scroll and a coral star expands to fill the screen, a shoe turns with the scroll, and three full-screen features cover the sole, weight and mesh with layered parallax; a pinned section shifts through four colorways; then pick a color and size. Dark teal-black, coral and bone with very wide heavy type. Also a product landing page, shoe store, or scroll animation demo.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Nova One: a knit trainer on a full-length foam midsole, in three colors.">
 <!-- Tells CSS that JavaScript is running. Without it, nothing is ever hidden. -->
@@ -134,6 +134,25 @@
         <li style="--hole:3px;--cell:15px"><i></i><b>Collar</b>Medium holes</li>
         <li style="--hole:1.5px;--cell:9px"><i></i><b>Sides</b>Tight, for hold</li>
       </ul>
+    </div>
+  </section>
+
+  <!-- COLOR SHIFT: 400vh tall, pinned. The scroll position decides the color.
+       To add a colorway: one img with data-bg and data-glow, one name, one label. -->
+  <section class="shift" id="colorways" aria-label="Nova One in four colorways">
+    <div class="pin">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="stack">
+        <img src="img/way-midnight.webp" data-bg="#08142c" data-glow="#1a3a70" width="1500" height="893" loading="lazy" alt="Nova One in Midnight blue">
+        <img src="img/way-ocean.webp" data-bg="#03303a" data-glow="#0b6270" width="1500" height="893" loading="lazy" alt="Nova One in Ocean teal">
+        <img src="img/way-forest.webp" data-bg="#0e2418" data-glow="#2b5a3b" width="1500" height="893" loading="lazy" alt="Nova One in Forest green">
+        <img src="img/way-ember.webp" data-bg="#330d07" data-glow="#8a2a12" width="1500" height="893" loading="lazy" alt="Nova One in Ember orange">
+      </div>
+      <h2 class="names"><span class="on">Midnight</span> <span>Ocean</span> <span>Forest</span> <span>Ember</span></h2>
+      <div class="track">
+        <div class="bar" role="progressbar" aria-label="Colorway progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <ol><li class="on">Midnight</li><li>Ocean</li><li>Forest</li><li>Ember</li></ol>
+      </div>
     </div>
   </section>
 

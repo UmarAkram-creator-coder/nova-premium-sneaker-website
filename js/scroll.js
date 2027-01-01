@@ -131,6 +131,33 @@
     drawFrame();
   }
 
+  // Color shift: four colors share the scroll equally, and blend around each border.
+  const shift = document.querySelector('.shift');
+  const ways = $$('.stack img', shift);
+  const names = $$('.names span', shift), labels = $$('.track li', shift);
+  const bar = shift.querySelector('.bar');
+
+  function drawShift() {
+    const p = progress(shift);
+    const spot = clamp(p * ways.length - .5, 0, ways.length - 1);   // 0 = first color, 1 = second, 1.5 = halfway between 2nd and 3rd
+    const from = Math.min(Math.floor(spot), ways.length - 2), to = from + 1;
+
+    // Hold each color still for a moment, blend only in the middle half, and ease both ends.
+    const t = clamp((spot - from - .25) / .5);
+    const blend = t * t * (3 - 2 * t);
+    const mix = key => `color-mix(in oklab, ${ways[to].dataset[key]} ${(blend * 100).toFixed(1)}%, ${ways[from].dataset[key]})`;
+
+    shift.style.setProperty('--bg', mix('bg'));
+    shift.style.setProperty('--glow', mix('glow'));
+    shift.style.setProperty('--p', p.toFixed(4));
+    ways.forEach((img, i) => { img.style.opacity = i <= from ? 1 : i === to ? blend : 0; });
+
+    const now = blend < .5 ? from : to;
+    names.forEach((el, i) => { el.classList.toggle('on', i === now); el.classList.toggle('past', i < now); });
+    labels.forEach((el, i) => el.classList.toggle('on', i === now));
+    bar.setAttribute('aria-valuenow', Math.round(p * 100));
+  }
+
   /* ---------- 3. DEPTH ---------- */
 
   // Look out of a car window: the trees rush past, the mountains barely move.
@@ -180,6 +207,7 @@
       queued = false;
       if (!calm) { drawHero(); drawDepth(); }
       drawSpin();
+      drawShift();
       drawNav();
     });
   }
