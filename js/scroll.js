@@ -10,20 +10,25 @@
 
   /* ---------- 1. REVEAL ---------- */
 
-  // Split headings into words, so each word can rise on its own.
+  // Split text into words, so each word can rise on its own. Keeps <em> around accent words.
   if (!calm) {
-    for (const h of $$('[data-reveal=words]')) {
-      const words = h.textContent.trim().split(/\s+/);
-      h.textContent = '';
-      words.forEach((word, i) => {
-        const outer = document.createElement('span');
-        const inner = document.createElement('span');
-        outer.className = 'w';
-        outer.style.setProperty('--i', i);
-        inner.textContent = word;
-        outer.append(inner);
-        h.append(outer, ' ');
-      });
+    for (const el of $$('[data-reveal=words], [data-split]')) {
+      let i = 0;
+      for (const node of [...el.childNodes]) {
+        const accent = node.nodeName === 'EM';
+        const parts = node.textContent.trim().split(/\s+/).filter(Boolean).flatMap(word => {
+          const outer = document.createElement('span');
+          const inner = document.createElement(accent ? 'em' : 'span');
+          const rise = document.createElement('span');
+          outer.className = 'w';
+          outer.style.setProperty('--i', i++);
+          inner.textContent = word;
+          rise.append(inner);
+          outer.append(rise);
+          return [outer, ' '];
+        });
+        node.replaceWith(...parts);
+      }
     }
   }
 
@@ -33,7 +38,8 @@
   }
 
   function countUp(el) {
-    const end = Number(el.dataset.count), start = performance.now(), time = 1300;
+    const end = Number(el.dataset.count), start = performance.now(), time = 1800;
+    el.textContent = 0;
     requestAnimationFrame(function tick(now) {
       const t = clamp((now - start) / time);
       el.textContent = Math.round(end * (1 - (1 - t) ** 4));   // fast, then settles
@@ -51,7 +57,7 @@
       revealer.unobserve(target);                              // play once, then stop watching
     }
   }, { rootMargin: '0px 0px -12% 0px' });
-  $$('[data-reveal]').forEach(el => { if (!el.closest('[data-together]')) revealer.observe(el); });
+  $$('[data-reveal]').forEach(el => { if (!el.closest('[data-together], .stats')) revealer.observe(el); });
 
   // Full-screen sections: wait until the section reaches mid-screen, then play everything as one scene.
   const director = new IntersectionObserver(entries => {
@@ -158,6 +164,49 @@
     bar.setAttribute('aria-valuenow', Math.round(p * 100));
   }
 
+  // Story: a line appears when it rises past 74% of the screen, and hands its color to the shoe.
+  const journey = document.querySelector('.journey');
+  const story = document.querySelector('.story'), stats = document.querySelector('.stats');
+  const lines = $$('.say', story);
+  const ORDER = ['midnight', 'ocean', 'forest', 'ember'];
+  let timer = 0, counted = false;
+
+  function drawJourney() {
+    const { top, bottom } = journey.getBoundingClientRect();
+    if (top > innerHeight || bottom < 0) {                     // off screen: stop the clock, do nothing
+      if (timer) timer = clearInterval(timer) || 0;
+      return;
+    }
+    const tops = lines.map(line => line.getBoundingClientRect().top / innerHeight);
+    const statsTop = stats.getBoundingClientRect().top / innerHeight;
+    const now = tops.findLastIndex(top => top < .74);
+
+    const glide = clamp((1 - statsTop) / .9);
+    journey.style.setProperty('--t', progress(story).toFixed(4));
+    journey.style.setProperty('--s', (glide * glide * (3 - 2 * glide)).toFixed(4));
+    lines.forEach((line, i) => {
+      if (i <= now) line.classList.add('in');                  // once revealed, it stays
+      line.classList.toggle('past', i < now);
+      line.classList.toggle('high', tops[i] < .46);
+    });
+
+    // All three counters start together, once the section has almost filled the screen.
+    if (statsTop < .15 && !counted) {
+      counted = true;
+      $$('[data-reveal]', stats).forEach(el => el.classList.add('in'));
+      if (!calm) $$('[data-count]', stats).forEach(countUp);
+    }
+
+    // In the stats there are no lines left to pick a color, so a clock does it.
+    const counting = statsTop < .4;
+    if (!counting) journey.dataset.way = lines[Math.max(0, now)].dataset.way;
+    if (counting && !timer && !calm) timer = setInterval(nextWay, 2600);
+    if (!counting && timer) timer = clearInterval(timer) || 0;
+  }
+  function nextWay() {
+    journey.dataset.way = ORDER[(ORDER.indexOf(journey.dataset.way) + 1) % ORDER.length];
+  }
+
   /* ---------- 3. DEPTH ---------- */
 
   // Look out of a car window: the trees rush past, the mountains barely move.
@@ -208,6 +257,7 @@
       if (!calm) { drawHero(); drawDepth(); }
       drawSpin();
       drawShift();
+      drawJourney();
       drawNav();
     });
   }

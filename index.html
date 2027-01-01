@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Nova sneakers</title>
-<meta name="claude:search" content="Website for Nova, a concept sneaker brand. A live 3D shoe floats and rotates beside the headline; scroll and a coral star expands to fill the screen, a shoe turns with the scroll, and three full-screen features cover the sole, weight and mesh with layered parallax; a pinned section shifts through four colorways; then pick a color and size. Dark teal-black, coral and bone with very wide heavy type. Also a product landing page, shoe store, or scroll animation demo.">
+<meta name="claude:search" content="Website for Nova, a concept sneaker brand. A live 3D shoe floats and rotates beside the headline; scroll and a coral star expands to fill the screen, a shoe turns with the scroll, and three full-screen features cover the sole, weight and mesh with layered parallax; a pinned section shifts through four colorways; a brand story appears line by line beside a live 3D shoe that changes color, then three stats count up; then pick a color and size. Dark teal-black, coral and bone with very wide heavy type. Also a product landing page, shoe store, or scroll animation demo.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Nova One: a knit trainer on a full-length foam midsole, in three colors.">
 <!-- Tells CSS that JavaScript is running. Without it, nothing is ever hidden. -->
@@ -156,15 +156,39 @@
     </div>
   </section>
 
-  <!-- SPECS -->
-  <section class="specs" aria-label="Measurements">
-    <img src="img/sole.webp" width="1041" height="395" loading="lazy" data-reveal="right" alt="Underside of the shoe with fine grooves across the white sole">
-    <dl data-stagger="120">
-      <div data-reveal="up"><dd><span data-count="32">32</span> mm</dd><dt>Foam under the heel</dt></div>
-      <div data-reveal="up"><dd><span data-count="24">24</span> mm</dd><dt>Foam under the toes</dt></div>
-      <div data-reveal="up"><dd><span data-count="8">8</span> mm</dd><dt>Drop, heel to toe</dt></div>
-    </dl>
-  </section>
+  <!-- STORY + STATS share one 3D shoe. .stage stays pinned behind both sections.
+       data-way = the shoe's color while that line is being read -->
+  <div class="journey" data-way="ember">
+    <div class="stage" aria-hidden="true">
+      <div class="live-shoe">
+        <div class="bob">
+          <img src="img/way-midnight.webp" data-for="midnight" width="1500" height="893" loading="lazy" alt="">
+          <img src="img/way-ocean.webp" data-for="ocean" width="1500" height="893" loading="lazy" alt="">
+          <img src="img/way-forest.webp" data-for="forest" width="1500" height="893" loading="lazy" alt="">
+          <img src="img/way-ember.webp" data-for="ember" width="1500" height="893" loading="lazy" alt="">
+          <canvas id="story3d"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY: one line at a time -->
+    <section class="story" id="story" aria-label="Our story">
+      <h2 class="say" data-way="ember"><span data-split>A nova is a star that suddenly burns <em>brighter.</em></span></h2>
+      <p class="say" data-way="forest"><span data-split>We wanted <em>tired feet</em> to feel like that.</span></p>
+      <p class="say" data-way="ocean"><span data-split>So we started at the ground, with one long piece of <em>foam.</em></span></p>
+      <p class="say" data-way="midnight"><span data-split>We knitted the top in <em>one piece</em> and left out the rest.</span></p>
+      <p class="say" data-way="ember"><span data-split>238 grams later, you land <em>lighter.</em></span></p>
+    </section>
+
+    <!-- STATS: count up from zero -->
+    <section class="stats" id="stats" aria-label="Nova One in numbers">
+      <dl data-stagger="160">
+        <div data-reveal="up"><dt>Weight of one shoe</dt><dd><span data-count="238">238</span> <small>g</small></dd></div>
+        <div data-reveal="up"><dt>Foam under your heel</dt><dd><span data-count="32">32</span> <small>mm</small></dd></div>
+        <div data-reveal="up"><dt>Drop from heel to toe</dt><dd><span data-count="8">8</span> <small>mm</small></dd></div>
+      </dl>
+    </section>
+  </div>
 
   <!-- COLORS -->
   <section class="colors" id="colors">
@@ -217,5 +241,6 @@
 <script src="js/scroll.js"></script>
 <script src="js/shop.js"></script>
 <script type="module" src="js/hero.js"></script>
+<script type="module" src="js/story.js"></script>
 </body>
 </html>
