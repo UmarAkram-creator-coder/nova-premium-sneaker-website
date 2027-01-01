@@ -70,9 +70,12 @@
   function drawHero() {
     const p = progress(hero);
     hero.style.setProperty('--p', p.toFixed(4));
+    hero.classList.toggle('gone', p > .2);
     if (!p) { star.style.removeProperty('--r'); starStart = 0; return; }
+    const css = getComputedStyle(hero);
+    const x = css.getPropertyValue('--cx') / 100, y = css.getPropertyValue('--cy') / 100;   // star center, 0 to 1
     if (!starStart) starStart = parseFloat(getComputedStyle(star).clipPath.slice(7)) || innerWidth * .2;
-    const full = Math.hypot(innerWidth / 2, innerHeight * .55) + 4;   // center to the farthest corner
+    const full = Math.hypot(innerWidth * Math.max(x, 1 - x), innerHeight * Math.max(y, 1 - y)) + 4;   // center to the farthest corner
     star.style.setProperty('--r', starStart + (full - starStart) * clamp(p / .85) ** 2 + 'px');
   }
 
