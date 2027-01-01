@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Nova sneakers</title>
-<meta name="claude:search" content="Website for Nova, a concept sneaker brand. A live 3D shoe floats and rotates beside the headline; scroll and a coral star expands to fill the screen, a shoe turns with the scroll, and details slide into view; then pick a color and size. Dark teal-black, coral and bone with very wide heavy type. Also a product landing page, shoe store, or scroll animation demo.">
+<meta name="claude:search" content="Website for Nova, a concept sneaker brand. A live 3D shoe floats and rotates beside the headline; scroll and a coral star expands to fill the screen, a shoe turns with the scroll, and three full-screen features cover the sole, weight and mesh with layered parallax; then pick a color and size. Dark teal-black, coral and bone with very wide heavy type. Also a product landing page, shoe store, or scroll animation demo.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Nova One: a knit trainer on a full-length foam midsole, in three colors.">
 <!-- Tells CSS that JavaScript is running. Without it, nothing is ever hidden. -->
@@ -74,40 +74,73 @@
     </div>
   </section>
 
-  <!-- TECH -->
-  <section class="tech" id="tech">
-    <h2 data-reveal="words">Three parts. Nothing spare.</h2>
+  <!-- FEATURES
+       data-together   everything inside reveals when the section reaches the middle of the screen
+       data-speed      1 = scrolls normally, below 1 = slower and far away, above 1 = faster and close -->
 
-    <article>
-      <figure data-reveal="wipe"><img src="img/foam.webp" width="1500" height="1000" loading="lazy" data-parallax="40" alt="Close view of the white foam midsole with FOAM pressed into its side"></figure>
-      <div data-stagger="110">
-        <h3 data-reveal="up">Foam</h3>
-        <p data-reveal="up">One piece of soft, pebbled foam. It squashes at the heel, rolls through the arch and gives the push back at your toes.</p>
-      </div>
-    </article>
+  <!-- 1. Split layout. Reveal: the shoe bursts into layers -->
+  <section class="feature f-sole" id="tech" data-together>
+    <img class="tread" src="img/tread.webp" width="1034" height="410" loading="lazy" alt="" data-speed="0.55">
+    <div class="copy">
+      <h2 data-reveal="words">Adaptive sole technology</h2>
+      <p data-reveal="up">The foam reads your pace. Press slowly and it stays firm. Hit it hard and it gives, then springs back.</p>
+      <ul class="press" data-reveal="up" aria-label="Foam height under the heel">
+        <li style="--mm:32"><i></i><b>32 mm</b>Standing</li>
+        <li style="--mm:28"><i></i><b>28 mm</b>Walking</li>
+        <li style="--mm:22"><i></i><b>22 mm</b>Running</li>
+      </ul>
+    </div>
+    <div class="explode" data-reveal="explode" role="img" aria-label="The shoe pulled apart: laces on top, knit upper in the middle, foam sole below">
+      <img class="l-sole" src="img/layer-sole.webp" width="1354" height="734" loading="lazy" alt="" data-speed="0.92">
+      <img class="l-upper" src="img/layer-upper.webp" width="1354" height="734" loading="lazy" alt="" data-speed="1.12">
+      <img class="l-laces" src="img/layer-laces.webp" width="1354" height="734" loading="lazy" alt="" data-speed="1.26">
+    </div>
+  </section>
 
-    <article class="flip">
-      <figure data-reveal="wipe"><img src="img/knit.webp" width="1500" height="1000" loading="lazy" data-parallax="40" alt="Close view of the black knit upper and its stitched coral panels"></figure>
-      <div data-stagger="110">
-        <h3 data-reveal="up">Knit</h3>
-        <p data-reveal="up">Open cells let heat out. The two stitched panels hold the middle of your foot, where a knit shoe usually gives up.</p>
-      </div>
-    </article>
+  <!-- 2. Centered layout. Reveal: the shoe lands and tips until it balances -->
+  <section class="feature f-weight" id="weight" data-together>
+    <p class="grams" aria-hidden="true" data-speed="0.55">238 g</p>
+    <div class="copy">
+      <h2 data-reveal="wipe">Precision weight distribution</h2>
+      <p data-reveal="wipe">All 238 grams are placed on purpose: most under the heel and toes, where you land and push off.</p>
+    </div>
+    <div class="scale" data-reveal="balance" data-speed="1.1">
+      <img src="img/balance.webp" width="1300" height="708" loading="lazy" alt="Nova One in Midnight, seen from the side">
+      <ol>
+        <li style="--share:42"><b>42%</b><span>Heel, 100 g</span></li>
+        <li style="--share:20"><b>20%</b><span>Arch, 48 g</span></li>
+        <li style="--share:38"><b>38%</b><span>Toes, 90 g</span></li>
+      </ol>
+    </div>
+  </section>
 
-    <article>
-      <figure data-reveal="wipe"><img src="img/laces.webp" width="1500" height="1000" loading="lazy" data-parallax="40" alt="Close view of black rope laces through metal eyelets on a rose upper"></figure>
-      <div data-stagger="110">
-        <h3 data-reveal="up">Laces</h3>
-        <p data-reveal="up">Four pairs of eyelets and a round rope lace. Set it once and the padded tongue spreads the pressure.</p>
-      </div>
-    </article>
+  <!-- 3. Full-bleed layout. Reveal: the picture opens through the holes of the mesh -->
+  <section class="feature f-mesh" id="mesh" data-together>
+    <div class="weave" data-reveal="mesh" data-speed="0.6"></div>
+    <div class="breathe" data-reveal="drift" data-speed="1.14">
+      <svg viewBox="0 0 1300 880" fill="none" stroke-linecap="round" aria-hidden="true">
+        <path d="M-1000 330C-500 420-200 560 90 440S520 150 760 40 1200-60 1500-20"/>
+        <path d="M-1000 250C-500 330-200 470 90 350S520 60 760-40 1200-130 1500-90"/>
+        <path d="M-1000 170C-500 240-200 380 90 260S520-20 760-110 1200-190 1500-150"/>
+        <path d="M-1000 410C-500 510-200 640 60 540S480 260 760 190 1150 120 1500 90"/>
+      </svg>
+      <img src="img/airflow.webp" width="1300" height="880" loading="lazy" alt="Nova One in Beach with air flowing over and through the knit">
+    </div>
+    <div class="copy">
+      <h2 data-reveal="up">Breathable mesh construction</h2>
+      <p data-reveal="up">One knit, three weaves. Open where you heat up, tight where you need hold.</p>
+      <ul class="weaves" data-reveal="up">
+        <li style="--hole:5.5px;--cell:22px"><i></i><b>Toes</b>Widest holes</li>
+        <li style="--hole:3px;--cell:15px"><i></i><b>Collar</b>Medium holes</li>
+        <li style="--hole:1.5px;--cell:9px"><i></i><b>Sides</b>Tight, for hold</li>
+      </ul>
+    </div>
   </section>
 
   <!-- SPECS -->
   <section class="specs" aria-label="Measurements">
     <img src="img/sole.webp" width="1041" height="395" loading="lazy" data-reveal="right" alt="Underside of the shoe with fine grooves across the white sole">
     <dl data-stagger="120">
-      <div data-reveal="up"><dd><span data-count="238">238</span> g</dd><dt>Weight, EU 42</dt></div>
       <div data-reveal="up"><dd><span data-count="32">32</span> mm</dd><dt>Foam under the heel</dt></div>
       <div data-reveal="up"><dd><span data-count="24">24</span> mm</dd><dt>Foam under the toes</dt></div>
       <div data-reveal="up"><dd><span data-count="8">8</span> mm</dd><dt>Drop, heel to toe</dt></div>

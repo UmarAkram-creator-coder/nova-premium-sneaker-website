@@ -1,7 +1,7 @@
 /* NOVA scroll system
    1. Reveal    elements animate once as they enter the viewport
    2. Scenes    tall pinned sections report their progress (0 to 1)
-   3. Parallax  images drift inside their frame
+   3. Depth     far layers scroll slower, near layers scroll faster
    4. Nav       glass after the first scroll, and the current link           */
 {
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -51,7 +51,23 @@
       revealer.unobserve(target);                              // play once, then stop watching
     }
   }, { rootMargin: '0px 0px -12% 0px' });
-  $$('[data-reveal]').forEach(el => revealer.observe(el));
+  $$('[data-reveal]').forEach(el => { if (!el.closest('[data-together]')) revealer.observe(el); });
+
+  // Full-screen sections: wait until the section reaches mid-screen, then play everything as one scene.
+  const director = new IntersectionObserver(entries => {
+    for (const { isIntersecting, boundingClientRect, target } of entries) {
+      if (!isIntersecting && boundingClientRect.bottom >= 0) continue;
+      $$('[data-reveal]', target).forEach((el, i) => {
+        if (!el.style.getPropertyValue('--d')) el.style.setProperty('--d', i * 130 + 'ms');
+        el.classList.add('in');
+      });
+      director.unobserve(target);
+    }
+  }, { rootMargin: '0px 0px -45% 0px' });
+  $$('[data-together]').forEach(section => director.observe(section));
+
+  // The mesh mask is only needed while it opens. Dropping it afterwards keeps scrolling smooth.
+  $$('[data-reveal=mesh]').forEach(el => el.addEventListener('animationend', () => el.classList.add('done')));
 
   /* ---------- 2. SCENES ---------- */
 
@@ -115,21 +131,28 @@
     drawFrame();
   }
 
-  /* ---------- 3. PARALLAX ---------- */
+  /* ---------- 3. DEPTH ---------- */
 
-  const drifting = new Set();
-  const drifter = new IntersectionObserver(entries => {
-    for (const e of entries) e.isIntersecting ? drifting.add(e.target) : drifting.delete(e.target);
+  // Look out of a car window: the trees rush past, the mountains barely move.
+  // data-speed="0.6" is a mountain, data-speed="1.2" is a tree.
+  const layers = $$('[data-speed]').map(el => ({
+    el, speed: Number(el.dataset.speed), section: el.closest('section'),
+  }));
+  const visible = new Set();
+  const watcher = new IntersectionObserver(entries => {
+    for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
     requestUpdate();
   });
-  if (!calm) $$('[data-parallax]').forEach(img => drifter.observe(img.parentElement));
+  if (!calm) new Set(layers.map(l => l.section)).forEach(s => watcher.observe(s));
 
-  function drawParallax() {
-    for (const frame of drifting) {
-      const img = frame.querySelector('[data-parallax]');
-      const { top, height } = frame.getBoundingClientRect();
-      const t = clamp((top + height / 2) / innerHeight - .5, -1, 1);   // 0 at the middle of the screen
-      img.style.transform = `translateY(${(t * -img.dataset.parallax).toFixed(1)}px)`;
+  function drawDepth() {
+    // Read every position first, then write. Mixing the two makes the browser recalculate each time.
+    const tops = new Map([...visible].map(s => [s, s.getBoundingClientRect().top]));
+    for (const { el, speed, section } of layers) {
+      if (!tops.has(section)) continue;
+      // 0 when the section fills the screen, so the layout is exactly as designed at that moment.
+      const shift = clamp(tops.get(section), -innerHeight, innerHeight) * (speed - 1);
+      el.style.translate = `0 ${shift.toFixed(1)}px`;          // `translate` leaves `transform` free for reveals
     }
   }
 
@@ -155,7 +178,7 @@
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      if (!calm) { drawHero(); drawParallax(); }
+      if (!calm) { drawHero(); drawDepth(); }
       drawSpin();
       drawNav();
     });
